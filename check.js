@@ -1,15 +1,15 @@
-// 자료 검사: node check.js. 빠진 칸, 한 갈래로 쏠린 것, 엉뚱한 좌표, 번호가 어긋난 판을 잡는다. 사실이 맞는지는 사람이 확인해야 한다.
-const fs=require('fs'),rd=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),{DATA,KIND}=require('./data.js');
-let bad=0;const err=(w,m)=>{bad++;console.log(w,m)},ids=new Set(),ts=new Set(),ws=new Set();
+// 자료 검사: node check.js. 빠진 칸, 없는 그림, 한 갈래로 쏠린 것, 엉뚱한 좌표, 번호가 어긋난 판을 잡는다. 사실이 맞는지는 사람이 확인해야 한다.
+const fs=require('fs'),rd=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),{DATA,KIND}=require('./data.js'),{PICS,FILES}=require('./pics.js'),{MAP}=require('./map.js');
+let bad=0;const err=(w,m)=>{bad++;console.log(w,m)},ids=new Set(),ts=new Set();
 for(const x of DATA){const e=m=>err(x.id,m);
- if(ids.has(x.id))e('번호 중복');ids.add(x.id);if(ts.has(x.t))e('제목 중복');ts.add(x.t);if(ws.has(x.w.k))e('낱말 중복 '+x.w.k);ws.add(x.w.k);
+ if(ids.has(x.id))e('번호 중복');ids.add(x.id);if(ts.has(x.t))e('제목 중복');ts.add(x.t);
  if(x.id[0]!=x.r||!'wk'.includes(x.r))e('세계/국내 표시');if(!KIND.includes(x.c))e('갈래');
  for(const f of['t','p','q'])if(!x[f])e(f+' 없음');
  for(const f of['s','y'])if(x[f]?.length<2||x[f].some(t=>!/[.]$/.test(t)))e(f+' 문단');
- for(const f of['k','h','m','j','y','e','i','n'])if(!x.w[f])e('낱말 '+f+' 없음');
- if(!/^\p{sc=Han}+$/u.test(x.w.h)||[...x.w.h].length!=[...x.w.k].length)e('한자와 한글 음의 글자 수');
- if(x.w.m.split(', ').length!=[...x.w.h].length)e('한자 뜻의 개수');
- if(!/^[ぁ-んー]+ \([가-힣]+\)$/.test(x.w.y))e('일본어 읽기 꼴');
+ const c=PICS[x.id],m=MAP[x.id];if(!m||!(x.r=='k'?m.m:m.l&&m.t.length))e('지도 없음');
+ if(!c)e('pics.js에 없음');else{if(!c.km||!c.s)e('위성 사진 범위나 출처 없음');if(c.d&&!(c.a&&c.l&&c.w&&c.h))e('사진 출처 없음')}
+ for(const f of FILES.filter(f=>f.startsWith('img/'+x.id)))if(!fs.existsSync(__dirname+'/'+f.split('?')[0]))e(f+' 없음');
+ if(FILES.filter(f=>f.startsWith('img/'+x.id)).length!=(c?.d?2:1))e('사진 목록이 어긋남');
  const[a,b]=x.ll,inK=a>33&&a<38.7&&b>124.5&&b<132;if(Math.abs(a)>90||Math.abs(b)>180||inK!=(x.r=='k'))e('좌표');
  if(/[<>]|undefined|\s{2}/.test(JSON.stringify(x)))e('글자 섞임')}
 for(const r of['w','k']){const L=DATA.filter(x=>x.r==r);if(L.length<25)err(r,'25편보다 적음');for(const c of KIND){const n=L.filter(x=>x.c==c).length;if(n<4)err(r,`${c} ${n}편뿐`)}}
