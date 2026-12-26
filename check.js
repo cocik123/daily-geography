@@ -6,7 +6,9 @@ for(const x of DATA){const e=m=>err(x.id,m);
  if(x.id[0]!=x.r||!'wk'.includes(x.r))e('세계/국내 표시');if(!KIND.includes(x.c))e('갈래');
  for(const f of['t','p','q'])if(!x[f])e(f+' 없음');
  for(const f of['m',...x.z?['z']:[]])if(!x[f]?.length||x[f].some(t=>!/[.]$/.test(t)))e(f+' 문단');
- if((x.c=='길과 동네')!=!!x.z)e('땅의 쓰임 칸');if(ROAD[x.id]&&!(ROAD[x.id].t&&ROAD[x.id].m&&ROAD[x.id].km))e('길 지도');
+ if((x.c=='길과 동네')!=!!x.z)e('땅의 쓰임 칸');
+ if((x.c=='길과 동네')!=!!x.d)e('짚어 보기 칸');if(x.d){const g=ROAD[x.id]?.g||[];if(x.d.length<3||x.d.length>4||g.length!=x.d.length)e('짚어 보기 개수가 길 지도와 다름');for(const[n,a,b,s]of x.d)if(!n||!(Math.abs(a-x.ll[0])<.5&&Math.abs(b-x.ll[1])<.5)||!/[.]$/.test(s))e('짚어 보기 '+n);for(const[X,Y]of g)if(X<8||X>352||Y<8||Y>232)e('번호가 지도 밖')}
+ if(ROAD[x.id]&&!(ROAD[x.id].t&&ROAD[x.id].m&&ROAD[x.id].km))e('길 지도');
  for(const f of['s','y'])if(x[f]?.length<2||x[f].some(t=>!/[.]$/.test(t)))e(f+' 문단');
  const c=PICS[x.id],m=MAP[x.id];if(!m||!(x.r=='k'?m.m:m.l&&m.t.length))e('지도 없음');
  if(!c)e('pics.js에 없음');else{if(!c.km||!c.s)e('위성 사진 범위나 출처 없음');if(c.d&&!(c.a&&c.l&&c.w&&c.h))e('사진 출처 없음')}
