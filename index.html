@@ -13,11 +13,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.68 "Noto Sans KR
 main{max-width:600px;margin:auto;padding:4px 20px calc(84px + env(safe-area-inset-bottom,0px))}
 h1{font-size:23px;line-height:1.35;margin:10px 0 2px;text-wrap:balance}h2{font-size:17px;margin:28px 0 4px;color:var(--sea)}p{margin:8px 0}
 .at{color:var(--sub);font-size:14px;line-height:1.5;margin:0 0 10px;font-variant-numeric:tabular-nums}
-button,input,.map{font:inherit;font-size:16px;line-height:1.4;color:inherit;min-height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:6px 14px}
+button,input{font:inherit;font-size:16px;line-height:1.4;color:inherit;min-height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:6px 14px}
 button{cursor:pointer;font-weight:500}button:disabled{opacity:.35;cursor:default}
 :is(button,input,a):focus-visible{outline:3px solid var(--sea);outline-offset:2px}
-.map{display:flex;align-items:center;justify-content:center;margin:22px 0 0;border-color:var(--sea);color:var(--sea);font-weight:700;text-decoration:none}
-.pick{display:flex}.pick button{flex:1;border-radius:0;margin-left:-1px}.pick button:first-child{border-radius:10px 0 0 10px;margin:0}.pick button:last-child{border-radius:0 10px 10px 0}
+.pick{display:flex}.pick button{flex:1 1 auto;padding:6px 4px;white-space:nowrap;border-radius:0;margin-left:-1px}.pick button:first-child{border-radius:10px 0 0 10px;margin:0}.pick button:last-child{border-radius:0 10px 10px 0}
 [aria-pressed=true],#next{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;gap:10px;scroll-padding:0 20px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
 figure{flex:0 0 100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}.pic{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:var(--line)}.pic img,.pic>svg{display:block;width:100%;height:100%;object-fit:cover}.pic img+svg{position:absolute;inset:0}figcaption{font-size:13px;line-height:1.45;color:var(--sub);margin-top:5px;min-height:2.9em}figcaption a{color:inherit}
@@ -35,17 +34,17 @@ input{width:100%;margin-top:12px}ul{list-style:none;margin:0;padding:0}li button
 <main></main>
 <!-- 데일리 런처는 nav의 첫 단추를 기본 화면으로 보고, 폰의 뒤로 가기 때 그것을 누른다. 그래서 home은 숨어 있어도 맨 앞에 둔다 -->
 <nav class="bar" aria-label="화면"><div><button id="home">이야기로 돌아가기</button><button id="list">목록</button><button id="prev">이전</button><button id="next">다음 이야기</button></div></nav>
-<script src="data.js?v=3"></script><script src="pics.js?v=3"></script><script src="map.js?v=3"></script><script src="road.js?v=3"></script>
+<script src="data.js?v=4"></script><script src="pics.js?v=4"></script><script src="map.js?v=4"></script><script src="road.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),KEY='meridian-v1';
-// seen: 이번 바퀴에서 본 이야기. trail: 본 차례(이전 단추용). pick: 모두(''), 세계(w), 국내(k)
+// seen: 이번 바퀴에서 본 이야기. trail: 본 차례(이전 단추용). pick: 모두(''), 세계(w), 국내(k), 길과 동네(g)
 let S={seen:[],trail:[],pick:''},at=0,view='read',find='',tab=0;
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const by=Object.fromEntries(DATA.map(x=>[x.id,x]));
 // 자료를 고쳐 사라진 이야기의 번호는 버린다
 S.seen=S.seen.filter(i=>by[i]);S.trail=S.trail.filter(i=>by[i]);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const fits=i=>!S.pick||by[i].r==S.pick;
+const fits=i=>!S.pick||(S.pick=='g'?by[i].c=='길과 동네':by[i].r==S.pick);
 // 아직 안 본 것 가운데 하나를 뽑는다. 다 보았으면 그 묶음만 처음부터 다시 돌되, 방금 본 것이 곧바로 또 나오지는 않게 한다
 const draw=()=>{const pool=DATA.map(x=>x.id).filter(fits);let left=pool.filter(i=>!S.seen.includes(i));
  if(!left.length){S.seen=S.seen.filter(i=>!pool.includes(i));left=pool.filter(i=>i!=S.trail.at(-1))}
@@ -54,7 +53,7 @@ const show=i=>{S.trail=[...S.trail.filter(x=>x!=i),i].slice(-200);at=S.trail.len
 const step=d=>{for(let n=at+d;n>=0&&n<S.trail.length;n+=d)if(fits(S.trail[n]))return n;return-1};
 const deg=(v,a,b)=>`${v<0?b:a} ${Math.abs(v).toFixed(1)}°`;
 const map=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.q);
-const pick=()=>`<div class="pick" role="group" aria-label="고르기">${[['','모두'],['w','세계'],['k','국내']].map(([k,t])=>`<button data-pick="${k}" aria-pressed="${S.pick==k}">${t}</button>`).join('')}</div>`;
+const pick=()=>`<div class="pick" role="group" aria-label="고르기">${[['','모두'],['w','세계'],['k','국내'],['g','길과 동네']].map(([k,t])=>`<button data-pick="${k}" aria-pressed="${S.pick==k}">${t}</button>`).join('')}</div>`;
 // 지구본: 그곳이 앞에 오게 돌려 그린다. 지구 뒤편으로 넘어간 점은 가장자리로 밀어, 보이는 반쪽만 남긴다
 const RAD=Math.PI/180,globe=([la,lo])=>{const p0=la*.75*RAD,s0=Math.sin(p0),c0=Math.cos(p0),at=(y,x)=>{const f=y*RAD,l=(x-lo)*RAD,X=Math.cos(f)*Math.sin(l),Y=c0*Math.sin(f)-s0*Math.cos(f)*Math.cos(l),z=s0*Math.sin(f)+c0*Math.cos(f)*Math.cos(l),k=z<0?1/(Math.hypot(X,Y)||1):1;return[100+94*X*k,100-94*Y*k,z]},P=v=>v[0].toFixed(1)+' '+v[1].toFixed(1);
  let l='',g='';for(const r of LAND){const v=[];for(let i=0;i<r.length;i+=2)v.push(at(r[i+1],r[i]));if(v.some(p=>p[2]>0))l+='M'+v.map(P).join('L')+'z'}
@@ -70,7 +69,7 @@ const out=(t,u)=>u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t,by
 // 그림은 옆으로 넘기고 글은 갈피로 나눈다. 긴 글을 아래로 쌓지 않아 한 화면 가까이에서 읽힌다
 const pics=x=>{const c=PICS[x.id],o=ROAD[x.id],g=(a,b)=>`<div class="pic">${a}</div><figcaption>${b}</figcaption>`;return[
  c.d&&['사진',g(`<img src="img/${x.id}.webp?p=${c.p||P}" width="${c.w}" height="${c.h}" alt="${c.d}">`,`${c.d}. 사진: ${by_(c)}`)],
- o&&['길',g(road(x,o),`붉은 선이 눈여겨볼 길, 붉은 점이 이 자리. 가로 약 ${km(o.km)}, 위쪽이 북쪽. 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>`.replace(o.h?'':'붉은 선이 눈여겨볼 길, ',''))],
+ o&&['길',g(road(x,o),`붉은 선이 눈여겨볼 길, 붉은 점이 이 자리. 가로 약 ${km(o.km)}, 위쪽이 북쪽. 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>`.replace('붉은 선이 눈여겨볼 길, ',o.h?(o.n||'붉은 선이 눈여겨볼 길')+', ':''))],
  ['위성',g(`<img src="img/${x.id}s.webp?p=${P}" width="900" height="600" alt="위성에서 본 ${x.p}">${c.m?`<svg viewBox="0 0 900 600" aria-hidden="true"><circle class="pin" cx="${c.m[0]}" cy="${c.m[1]}" r="13" style="stroke-width:5"/></svg>`:''}`,`위성에서 본 모습. 가로 약 ${km(c.km)}, 위쪽이 북쪽. ${c.s}`)],
  ['위치',g(`<div class="where">${globe(x.ll)}${area(x)}</div>`,`${deg(x.ll[0],'북위','남위')}, ${deg(x.ll[1],'동경','서경')}. ${out('지도 앱에서 보기',map(x))}`)]].filter(Boolean)};
 const texts=x=>[['이야기',x.s],['왜 그런가',x.y],['더 자세히',x.m],x.z&&['땅의 쓰임',x.z]].filter(Boolean);
